@@ -151,7 +151,9 @@ Every pstack subagent rule applies to it:
 
 - The kickoff starts with the `worker.md` pair above.
 - It runs in the background.
-- You own its work: read its diff and write your own summary.
+- You own its work: read its diff and write your own summary. A build
+  leaves new files untracked, so read those too (`git status --short`,
+  then each new file), not just `git diff`.
 - Parallel seats go in one message.
 - Each new round is a fresh subagent. The one exception is `Mode: resume`
   for a Codex build, whose worktree and thread are costly to move.
@@ -159,10 +161,11 @@ Every pstack subagent rule applies to it:
 **Roles.** Any role in `.claude/rules/pstack-models.md` may be `codex`.
 Where Codex is available, the code-writing roles (`feature, refactoring`,
 `bug-fix`, `perf-issue`, `hillclimb`) are `codex`, so pstack's "delegate
-the code to a subagent" steps go to Codex. Swarm workers go to Codex or to
-the `swarm workers` value, picked per swarm by the rule's swarm-pacing
-note. Panels keep Codex as their non-Claude seat; Codex counts as a vendor
-other than Claude, so it can be the cross-judge. `judgment and prose`
+the code to a subagent" steps go to Codex. Swarm workers go to Codex
+when `codex.sh available` exits 0, else to the `swarm workers` value (exit
+3 or 4: Claude), at most 2 at once. Panels are 2 Claude seats; a Codex
+review of a diff is a `Mode: review` run, and Claude reads every Codex diff
+before it lands. `judgment and prose`
 stays on Claude.
 
 **Spawning.**
